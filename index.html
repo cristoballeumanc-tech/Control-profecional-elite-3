@@ -1,0 +1,1303 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Élite Club | Control Pro</title>
+  <style>
+    :root{
+      --bg:#0b1020;
+      --bg2:#10172b;
+      --panel:#121a30;
+      --panel2:#0f1529;
+      --line:#24304a;
+      --text:#edf2ff;
+      --muted:#95a3bf;
+      --accent:#9b4dff;
+      --accent2:#7c3aed;
+      --success:#22c55e;
+      --warning:#f59e0b;
+      --danger:#ef4444;
+      --shadow:0 12px 30px rgba(0,0,0,.28);
+      --radius:20px;
+    }
+    *{box-sizing:border-box}
+    html,body{margin:0;padding:0;font-family:Inter,Segoe UI,Arial,sans-serif;background:linear-gradient(180deg,var(--bg),#0f1426 45%,#0a1120);color:var(--text)}
+    body{min-height:100vh}
+    .app{display:grid;grid-template-columns:270px 1fr;min-height:100vh}
+    aside{background:rgba(8,12,24,.94);border-right:1px solid var(--line);padding:24px;position:sticky;top:0;height:100vh}
+    .brand{display:flex;gap:14px;align-items:center;margin-bottom:26px}
+    .brand-mark{width:52px;height:52px;border-radius:16px;background:linear-gradient(135deg,var(--accent),var(--accent2));display:grid;place-items:center;font-weight:900;font-size:20px;box-shadow:var(--shadow)}
+    .brand h1{margin:0;font-size:20px}
+    .brand p{margin:4px 0 0;color:var(--muted);font-size:12px}
+    nav{display:flex;flex-direction:column;gap:10px}
+    .nav-btn{background:transparent;border:1px solid transparent;color:var(--text);padding:13px 14px;border-radius:14px;text-align:left;font-weight:700;cursor:pointer;transition:.2s}
+    .nav-btn:hover,.nav-btn.active{background:rgba(155,77,255,.14);border-color:rgba(155,77,255,.28)}
+    .aside-note{margin-top:20px;padding:14px;background:rgba(155,77,255,.08);border:1px solid rgba(155,77,255,.18);border-radius:16px;color:var(--muted);font-size:12px;line-height:1.5}
+    main{padding:24px}
+    .topbar{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;align-items:center;margin-bottom:18px}
+    .topbar h2{margin:0;font-size:28px}
+    .topbar p{margin:6px 0 0;color:var(--muted)}
+    .date-badge{padding:12px 14px;background:rgba(18,26,48,.92);border:1px solid var(--line);border-radius:14px;color:var(--muted)}
+    .view{display:none}
+    .view.active{display:block}
+    .cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-bottom:18px}
+    .card,.panel{background:rgba(18,26,48,.88);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}
+    .card{padding:18px}
+    .card h3{margin:0 0 8px;color:var(--muted);font-size:14px}
+    .metric{margin:0;font-size:30px;font-weight:900}
+    .small{font-size:12px;color:var(--muted)}
+    .grid-2{display:grid;grid-template-columns:420px 1fr;gap:16px}
+    .grid-2.equal{grid-template-columns:1fr 1fr}
+    .panel{padding:18px}
+    .panel h3{margin:0;font-size:20px}
+    .panel-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+    label{display:block;font-size:13px;color:var(--muted);margin:0 0 7px}
+    input,select,textarea{width:100%;padding:12px 12px;border-radius:14px;border:1px solid #32405d;background:#0b1222;color:var(--text);outline:none}
+    textarea{min-height:94px;resize:vertical}
+    .form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+    .form-grid-3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+    .inline{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+    .actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+    button,.btn{border:none;border-radius:13px;padding:11px 14px;font-weight:800;cursor:pointer;transition:.2s;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+    .btn-primary{background:linear-gradient(135deg,var(--accent),var(--accent2));color:white}
+    .btn-secondary{background:#1b2640;color:var(--text);border:1px solid #334562}
+    .btn-success{background:linear-gradient(135deg,#16a34a,var(--success));color:#fff}
+    .btn-warn{background:linear-gradient(135deg,#d97706,var(--warning));color:#fff}
+    .btn-danger{background:linear-gradient(135deg,#dc2626,var(--danger));color:#fff}
+    .btn-sm{padding:8px 10px;border-radius:10px;font-size:12px}
+    .muted{color:var(--muted)}
+    table{width:100%;border-collapse:collapse}
+    th,td{padding:12px 10px;border-bottom:1px solid rgba(149,163,191,.12);text-align:left;font-size:14px;vertical-align:top}
+    th{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.04em}
+    tbody tr:hover{background:rgba(255,255,255,.02)}
+    .empty{padding:24px;border:1px dashed #3b4d6d;border-radius:16px;color:var(--muted);text-align:center}
+    .summary-box{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+    .summary-item{background:#0c1326;border:1px solid #233149;border-radius:16px;padding:14px}
+    .summary-item strong{display:block;font-size:26px;margin-top:6px}
+    .tag{display:inline-block;padding:6px 10px;border-radius:999px;font-size:12px;font-weight:800}
+    .tag-rental{background:rgba(155,77,255,.14);color:#d6bcff}
+    .tag-sale{background:rgba(34,197,94,.14);color:#a7f3d0}
+    .status-paid{background:rgba(34,197,94,.14);color:#86efac}
+    .status-pending{background:rgba(245,158,11,.14);color:#fcd34d}
+    .status-free{background:rgba(99,102,241,.14);color:#c7d2fe}
+    .agenda-toolbar{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+    .agenda-note{margin-top:14px;padding:14px;background:rgba(155,77,255,.10);border:1px solid rgba(155,77,255,.18);border-radius:16px;color:#d8d4ff;line-height:1.5}
+    .agenda-wrap{overflow:auto;border:1px solid var(--line);border-radius:18px;background:#0d1325}
+    .agenda-table{min-width:980px}
+    .agenda-table thead th{position:sticky;top:0;background:#0f1730;z-index:2}
+    .slot-time{min-width:140px;font-weight:800;color:#e9eeff}
+    .slot-time div:last-child{margin-top:6px;font-weight:600;color:var(--muted);font-size:12px;line-height:1.45}
+    .slot-cell{min-width:165px;padding:8px;border-left:1px solid rgba(149,163,191,.08)}
+    .booking-card{border-radius:16px;padding:12px;min-height:118px;display:flex;flex-direction:column;justify-content:space-between;gap:8px;background:#111936;border:1px solid #2a3555}
+    .booking-card.free{background:linear-gradient(180deg,#0f162b,#0c1324)}
+    .booking-card.pending{background:linear-gradient(180deg,rgba(245,158,11,.10),rgba(245,158,11,.06));border-color:rgba(245,158,11,.25)}
+    .booking-card.paid{background:linear-gradient(180deg,rgba(34,197,94,.12),rgba(34,197,94,.06));border-color:rgba(34,197,94,.25)}
+    .booking-card .title{font-weight:900;font-size:15px}
+    .booking-card .sub{font-size:13px;color:var(--muted);line-height:1.4}
+    .booking-actions{display:flex;gap:8px;flex-wrap:wrap}
+    .quick-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+    .mini-box{background:#0b1222;border:1px solid #25324b;border-radius:14px;padding:12px}
+    .mini-box strong{display:block;font-size:21px;margin-top:5px}
+    .stock-low{color:#fca5a5;font-weight:800}
+    .stock-ok{color:#86efac;font-weight:800}
+    .modal{position:fixed;inset:0;background:rgba(4,8,17,.72);display:none;align-items:center;justify-content:center;padding:18px;z-index:50}
+    .modal.active{display:flex}
+    .modal-card{width:min(860px,100%);max-height:92vh;overflow:auto;background:#111a31;border:1px solid var(--line);border-radius:22px;box-shadow:var(--shadow);padding:18px}
+    .modal-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px}
+    .player-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+    .report{background:#fff;color:#111827;padding:30px;font-family:Arial,sans-serif}
+    .report h1{margin:0 0 8px}.report .meta{color:#475569;margin-bottom:18px}.report table{width:100%;border-collapse:collapse}.report th,.report td{border:1px solid #cbd5e1;padding:8px;font-size:12px}.report .totals{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:18px}.report .box{border:1px solid #cbd5e1;padding:12px;border-radius:10px}
+    @media (max-width:1200px){
+      .cards{grid-template-columns:repeat(2,minmax(0,1fr))}
+      .grid-2,.grid-2.equal{grid-template-columns:1fr}
+      .agenda-toolbar,.quick-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+    }
+    @media (max-width:860px){
+      .app{grid-template-columns:1fr}
+      aside{position:relative;height:auto}
+      main{padding:16px}
+      .cards,.summary-box,.agenda-toolbar,.form-grid,.form-grid-3,.quick-grid,.player-list{grid-template-columns:1fr}
+    }
+    @media print {.no-print{display:none!important} body{background:#fff}}
+  </style>
+</head>
+<body>
+  <div class="app">
+    <aside class="no-print">
+      <div class="brand">
+        <div class="brand-mark">EP</div>
+        <div>
+          <h1>Élite Club</h1>
+          <p>Agenda, ventas y cierre diario</p>
+        </div>
+      </div>
+      <nav>
+        <button class="nav-btn active" data-view="dashboard">Resumen general</button>
+        <button class="nav-btn" data-view="rentals">Arriendo de canchas</button>
+        <button class="nav-btn" data-view="sales">Venta de insumos</button>
+        <button class="nav-btn" data-view="stock">Control de stock</button>
+        <button class="nav-btn" data-view="control">Control diario</button>
+        <button class="nav-btn" data-view="daily">Cierre diario</button>
+        <button class="nav-btn" data-view="records">Registros</button>
+      </nav>
+      <div class="aside-note">
+        Sistema local con guardado automático en este navegador. Cada reserva agenda la cancha, alimenta el cierre diario y puede vincular consumos por jugador.
+      </div>
+    </aside>
+
+    <main>
+      <div class="topbar no-print">
+        <div>
+          <h2>Control Pro Élite Club</h2>
+          <p>Mismo estilo oscuro, pero con agenda visual de canchas y automatización de consumos.</p>
+        </div>
+        <div class="date-badge" id="currentDate"></div>
+      </div>
+
+      <section id="dashboard" class="view active">
+        <div class="cards">
+          <div class="card"><h3>Ingresos del día</h3><p class="metric" id="metricDay">$0</p><div class="small">Arriendos + insumos</div></div>
+          <div class="card"><h3>Arriendos del día</h3><p class="metric" id="metricRentals">$0</p><div class="small">Total canchas de hoy</div></div>
+          <div class="card"><h3>Ventas del día</h3><p class="metric" id="metricSales">$0</p><div class="small">Insumos vendidos hoy</div></div>
+          <div class="card"><h3>Pendientes del día</h3><p class="metric" id="metricPending">0</p><div class="small">Reservas por cobrar</div></div>
+        </div>
+
+        <div class="grid-2 equal">
+          <div class="panel">
+            <div class="panel-head">
+              <h3>Últimos movimientos</h3>
+              <span class="muted">Actualización automática</span>
+            </div>
+            <div id="latestRecords"></div>
+          </div>
+          <div class="panel">
+            <div class="panel-head">
+              <h3>Resumen rápido de hoy</h3>
+            </div>
+            <div class="summary-box">
+              <div class="summary-item"><span class="muted">Canchas reservadas</span><strong id="countBookings">0</strong></div>
+              <div class="summary-item"><span class="muted">Productos vendidos</span><strong id="countProducts">0</strong></div>
+              <div class="summary-item"><span class="muted">Jugadores con consumo</span><strong id="countPlayersConsumed">0</strong></div>
+            </div>
+            <div class="agenda-note" style="margin-top:18px">
+              La agenda de canchas se genera por bloques de <strong>90 minutos</strong>. Cada reserva se guarda, se visualiza por color y queda lista para el cierre diario.
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="rentals" class="view">
+        <div class="grid-2">
+          <div class="panel no-print">
+            <h3>Configuración de agenda</h3>
+            <div class="form-grid">
+              <div><label>Fecha</label><input type="date" id="agendaDate"></div>
+              <div><label>Valor por reserva</label><input type="number" id="defaultRentalPrice" min="0"></div>
+              <div><label>Inicio de jornada</label><input type="time" id="agendaStart"></div>
+              <div><label>Término de jornada</label><input type="time" id="agendaEnd"></div>
+            </div>
+            <div class="actions">
+              <button class="btn-primary" onclick="renderAgenda()">Actualizar agenda</button>
+              <button class="btn-secondary" onclick="resetAgendaConfig()">Restablecer horario</button>
+            </div>
+            <div class="agenda-note">
+              4 canchas · bloques de 90 minutos · valor editable · cada reserva nueva también queda guardada en <strong>Cierre diario</strong>.
+            </div>
+            <div style="margin-top:18px">
+              <h3 style="font-size:17px;margin-bottom:10px">Acceso rápido</h3>
+              <div class="quick-grid">
+                <div class="mini-box"><span class="muted">Bloques del día</span><strong id="blocksCount">0</strong></div>
+                <div class="mini-box"><span class="muted">Reservas pagadas</span><strong id="quickPaid">0</strong></div>
+                <div class="mini-box"><span class="muted">Reservas pendientes</span><strong id="quickPending">0</strong></div>
+                <div class="mini-box"><span class="muted">Canchas libres</span><strong id="quickFree">0</strong></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-head">
+              <div>
+                <h3>Agenda de reservas Élite</h3>
+                <div class="muted">Agenda visual para Cancha 1, 2, 3 y 4 con estado de pago y liberación rápida.</div>
+              </div>
+            </div>
+            <div id="agendaTableWrap" class="agenda-wrap"></div>
+          </div>
+        </div>
+      </section>
+
+      <section id="sales" class="view">
+        <div class="grid-2">
+          <div class="panel no-print">
+            <h3>Venta rápida de insumos</h3>
+            <div class="form-grid">
+              <div><label>Fecha</label><input type="date" id="sDate"></div>
+              <div><label>Producto</label><select id="sProduct"></select></div>
+              <div><label>Cantidad</label><input type="number" min="1" id="sQty" value="1"></div>
+              <div><label>Precio unitario</label><input type="number" min="0" id="sUnitPrice"></div>
+              <div><label>Reserva asociada</label><select id="sBookingLink"></select></div>
+              <div><label>Jugador</label><select id="sPlayerLink"></select></div>
+              <div><label>Método de pago</label>
+                <select id="sMethod">
+                  <option>Efectivo</option>
+                  <option>Transferencia</option>
+                  <option>Débito</option>
+                  <option>Crédito</option>
+                  <option>Fiado</option>
+                </select>
+              </div>
+              <div><label>Notas</label><input type="text" id="sNotes" placeholder="Ej.: 2 bebidas y 1 snack"></div>
+            </div>
+            <div class="actions">
+              <button class="btn-success" onclick="addSale()">Guardar venta</button>
+              <button class="btn-secondary" onclick="resetSaleForm()">Limpiar</button>
+            </div>
+
+            <div style="margin-top:22px;border-top:1px solid var(--line);padding-top:18px">
+              <div class="panel-head" style="margin-bottom:10px">
+                <h3 style="margin:0;font-size:17px">Administrar productos y stock</h3>
+                <span class="muted">Agrega productos propios del club</span>
+              </div>
+              <div class="form-grid-3">
+                <div><label>Producto</label><input type="text" id="pName" placeholder="Ej.: 1/4 Pelotas Tilki"></div>
+                <div><label>Categoría</label>
+                  <select id="pCategory">
+                    <option>Bebidas</option>
+                    <option>Snacks</option>
+                    <option>Comidas</option>
+                    <option>Pelotas</option>
+                    <option>Accesorios</option>
+                    <option>Otros</option>
+                  </select>
+                </div>
+                <div><label>Precio</label><input type="number" min="0" id="pPrice" placeholder="1500"></div>
+                <div><label>Stock inicial</label><input type="number" min="0" id="pStock" placeholder="10"></div>
+              </div>
+              <div class="actions">
+                <button class="btn-primary" onclick="saveProduct()">Guardar producto</button>
+                <button class="btn-secondary" onclick="resetProductForm()">Limpiar</button>
+              </div>
+              <div style="margin-top:14px" id="productsTable"></div>
+            </div>
+          </div>
+          <div class="panel">
+            <div class="panel-head">
+              <h3>Ventas de hoy</h3>
+              <span class="muted" id="salesTodayCount">0 registros</span>
+            </div>
+            <div id="todaySales"></div>
+          </div>
+        </div>
+      </section>
+
+
+      <section id="stock" class="view">
+        <div class="grid-2 equal">
+          <div class="panel no-print">
+            <div class="panel-head">
+              <h3>Movimiento manual de stock</h3>
+              <span class="muted">Entradas, ajustes y reposición rápida</span>
+            </div>
+            <div class="form-grid">
+              <div><label>Producto</label><select id="stockProduct"></select></div>
+              <div><label>Tipo de movimiento</label>
+                <select id="stockMoveType">
+                  <option value="entrada">Entrada</option>
+                  <option value="ajuste">Ajuste manual</option>
+                </select>
+              </div>
+              <div><label>Cantidad</label><input type="number" min="1" id="stockQty" value="1"></div>
+              <div><label>Nota</label><input type="text" id="stockNote" placeholder="Ej.: compra, reposición, conteo real"></div>
+            </div>
+            <div class="actions">
+              <button class="btn-primary" onclick="addStockMovement()">Guardar movimiento</button>
+            </div>
+            <div class="agenda-note">
+              Cada venta descuenta stock automáticamente. Desde aquí puedes sumar reposiciones o corregir inventario manualmente.
+            </div>
+            <div style="margin-top:18px">
+              <div class="quick-grid">
+                <div class="mini-box"><span class="muted">Productos cargados</span><strong id="stockProductsCount">0</strong></div>
+                <div class="mini-box"><span class="muted">Unidades en stock</span><strong id="stockUnitsTotal">0</strong></div>
+                <div class="mini-box"><span class="muted">Stock crítico</span><strong id="stockLowCount">0</strong></div>
+                <div class="mini-box"><span class="muted">Valor inventario</span><strong id="stockInventoryValue">$0</strong></div>
+              </div>
+            </div>
+          </div>
+          <div class="panel">
+            <div class="panel-head">
+              <h3>Resumen de stock actual</h3>
+              <span class="muted">Con alertas y productos más vendidos</span>
+            </div>
+            <div id="stockTable"></div>
+            <div style="margin-top:18px">
+              <h3 style="font-size:17px;margin-bottom:10px">Últimos movimientos</h3>
+              <div id="stockMovementsTable"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="control" class="view">
+        <div class="cards">
+          <div class="card"><h3>Canchas del día</h3><p class="metric" id="controlCourtsMetric">$0</p><div class="small">Arriendos creados desde agenda</div></div>
+          <div class="card"><h3>Torneos del día</h3><p class="metric" id="controlTournamentsMetric">$0</p><div class="small">Valor base de partidos o torneos</div></div>
+          <div class="card"><h3>Productos del día</h3><p class="metric" id="controlProductsMetric">$0</p><div class="small">Consumos anotados por jugador</div></div>
+          <div class="card"><h3>Total del día</h3><p class="metric" id="controlGrandMetric">$0</p><div class="small">Cobro total estimado</div></div>
+        </div>
+        <div class="grid-2">
+          <div class="panel no-print">
+            <div class="panel-head"><h3>Nueva reserva / partido</h3><span class="muted" id="controlSessionsCount">0 activas</span></div>
+            <div class="form-grid">
+              <div><label>Tipo</label><select id="cType"><option value="tournament">Torneo</option><option value="match">Partido</option><option value="court">Cancha</option></select></div>
+              <div><label>Cancha</label><select id="cCourt"><option value="">Sin asignar</option><option>Cancha 1</option><option>Cancha 2</option><option>Cancha 3</option><option>Cancha 4</option></select></div>
+              <div><label>Fecha</label><input type="date" id="cDate"></div>
+              <div><label>Inicio</label><input type="time" id="cStart" value="20:00"></div>
+              <div><label>Fin</label><input type="time" id="cEnd" value="21:30"></div>
+              <div><label>Valor base</label><input type="number" id="cAmount" min="0" value="15000"></div>
+            </div>
+            <div style="margin-top:14px"><label>Jugadores torneo / partido</label><textarea id="cPlayers" placeholder="Escribe un jugador por línea o separado por coma"></textarea></div>
+            <div style="margin-top:14px"><label>Observaciones</label><input type="text" id="cNotes" placeholder="Ej.: torneo femenino, cuadrangular, amistoso"></div>
+            <div class="actions"><button class="btn-primary" onclick="addControlSession()">Guardar reserva</button><button class="btn-secondary" onclick="resetControlForm()">Limpiar</button></div>
+          </div>
+          <div class="panel no-print">
+            <div class="panel-head"><h3>Agregar consumo a jugador</h3><span class="muted">Se descuenta del stock y suma al cierre</span></div>
+            <div class="form-grid">
+              <div><label>Reserva / torneo</label><select id="controlBookingLink"></select></div>
+              <div><label>Jugador</label><select id="controlPlayerLink"></select></div>
+              <div><label>Producto</label><select id="controlProduct"></select></div>
+              <div><label>Cantidad</label><input type="number" min="1" id="controlQty" value="1"></div>
+            </div>
+            <div class="actions"><button class="btn-success" onclick="addControlConsumption()">Agregar consumo</button></div>
+            <div class="footer-note">Cada consumo queda guardado también en Venta de insumos.</div>
+          </div>
+        </div>
+        <div class="grid-2" style="margin-top:16px">
+          <div class="panel"><div class="panel-head"><h3>Reservas activas</h3><span class="muted">Base, consumo y total por sesión</span></div><div id="controlSessionsTable"></div></div>
+          <div class="panel"><div class="panel-head"><h3>Cobro por jugador</h3><span class="muted">Reparto automático por base + consumo propio</span></div><div id="controlPlayersSummary"></div></div>
+        </div>
+        <div class="panel" style="margin-top:16px">
+          <div class="panel-head"><h3>Consumos anotados</h3><span class="muted">Puedes eliminar un insumo mal ingresado</span></div>
+          <div id="controlConsumptionsTable"></div>
+        </div>
+      </section>
+
+      <section id="daily" class="view">
+        <div class="panel no-print">
+          <div class="panel-head">
+            <h3>Cierre diario</h3>
+            <div class="inline">
+              <div>
+                <label>Fecha a revisar</label>
+                <input type="date" id="reportDate">
+              </div>
+              <button class="btn-secondary" onclick="renderDailyReport()">Actualizar resumen</button>
+            </div>
+          </div>
+          <div class="summary-box">
+            <div class="summary-item"><span class="muted">Arriendos</span><strong id="dailyRentalsTotal">$0</strong></div>
+            <div class="summary-item"><span class="muted">Torneos</span><strong id="dailyControlTotal">$0</strong></div>
+            <div class="summary-item"><span class="muted">Ventas de insumos</span><strong id="dailySalesTotal">$0</strong></div>
+            <div class="summary-item"><span class="muted">Total general</span><strong id="dailyGrandTotal">$0</strong></div>
+          </div>
+          <div class="actions">
+            <button class="btn-primary" onclick="exportDailyCSV('rentals')">Exportar arriendos a Excel</button>
+            <button class="btn-success" onclick="exportDailyCSV('sales')">Exportar ventas a Excel</button>
+            <button class="btn-primary" onclick="exportDailyCSV('sessions')">Exportar torneos a Excel</button>
+            <button class="btn-success" onclick="exportDailyCSV('all')">Exportar todo lo generado a Excel</button>
+            <button class="btn-warn" onclick="printDailyPDF('rentals')">Exportar arriendos a PDF</button>
+            <button class="btn-warn" onclick="printDailyPDF('sales')">Exportar ventas a PDF</button>
+            <button class="btn-warn" onclick="printDailyPDF('sessions')">Exportar torneos a PDF</button>
+            <button class="btn-danger" onclick="printDailyPDF('all')">Exportar todo lo generado a PDF</button>
+          </div>
+        </div>
+        <div class="grid-2 equal" style="margin-top:16px">
+          <div class="panel"><h3 style="margin-bottom:14px">Detalle de arriendos</h3><div id="dailyRentalsTable"></div></div>
+          <div class="panel"><h3 style="margin-bottom:14px">Detalle de ventas</h3><div id="dailySalesTable"></div></div>
+        </div>
+      </section>
+
+      <section id="records" class="view">
+        <div class="panel no-print">
+          <div class="panel-head">
+            <h3>Todos los registros</h3>
+            <div class="inline" style="align-items:flex-end">
+              <div><label>Tipo</label><select id="filterType" onchange="renderRecords()"><option value="all">Todos</option><option value="rental">Arriendos</option><option value="sale">Ventas</option></select></div>
+              <div><label>Fecha</label><input type="date" id="filterDate" onchange="renderRecords()"></div>
+              <div><label>Buscar</label><input type="text" id="filterSearch" oninput="renderRecords()" placeholder="Cliente, producto, jugador, cancha..."></div>
+              <button class="btn-danger" onclick="clearAllData()">Borrar toda la base</button>
+            </div>
+          </div>
+          <div id="allRecords"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div id="bookingModal" class="modal no-print">
+    <div class="modal-card">
+      <div class="modal-head">
+        <div>
+          <h3 id="modalTitle" style="margin:0">Nueva reserva</h3>
+          <div class="muted" id="modalSubtitle"></div>
+        </div>
+        <button class="btn-secondary" onclick="closeBookingModal()">Cerrar</button>
+      </div>
+      <div class="form-grid">
+        <div><label>Cliente / responsable</label><input type="text" id="mCustomer" placeholder="Nombre del cliente"></div>
+        <div><label>Teléfono</label><input type="text" id="mPhone" placeholder="Contacto"></div>
+        <div><label>Estado de pago</label><select id="mStatus"><option>Pagado</option><option>Pendiente</option></select></div>
+        <div><label>Método de pago</label><select id="mMethod"><option>Efectivo</option><option>Transferencia</option><option>Débito</option><option>Crédito</option><option>Mixto</option></select></div>
+        <div><label>Monto</label><input type="number" min="0" id="mAmount"></div>
+        <div><label>Jugadores</label><input type="number" min="1" max="8" id="mPlayersCount" value="4" onchange="renderPlayerInputs()"></div>
+      </div>
+      <div style="margin-top:14px">
+        <label>Jugadores asignados</label>
+        <div id="playerInputs" class="player-list"></div>
+      </div>
+      <div style="margin-top:14px">
+        <label>Observaciones</label>
+        <textarea id="mNotes" placeholder="Ej.: clásico de los lunes, pago al final, torneo, etc."></textarea>
+      </div>
+      <div class="actions">
+        <button class="btn-primary" onclick="saveBookingFromModal()">Guardar reserva</button>
+        <button class="btn-danger" id="deleteBookingBtn" style="display:none" onclick="deleteCurrentBooking()">Eliminar reserva</button>
+      </div>
+    </div>
+  </div>
+
+<script>
+const STORAGE_KEY = 'eliteClubControlPro_v1';
+const $ = (id) => document.getElementById(id);
+const COURTS = ['Cancha 1','Cancha 2','Cancha 3','Cancha 4'];
+const DEFAULT_PRODUCTS = [
+  { id:'prod1', name:'Gatolates', category:'Snacks', price:1000, stock:5 },
+  { id:'prod2', name:'Ramitas', category:'Snacks', price:1000, stock:9 },
+  { id:'prod3', name:'Caja de chicles', category:'Snacks', price:700, stock:1 },
+  { id:'prod4', name:'Barritas', category:'Snacks', price:700, stock:5 },
+  { id:'prod5', name:'Bebida botella', category:'Bebidas', price:2500, stock:5 },
+  { id:'prod6', name:'Bebida lata', category:'Bebidas', price:2000, stock:7 },
+  { id:'prod7', name:'Power', category:'Bebidas', price:2000, stock:8 },
+  { id:'prod8', name:'Gatorade', category:'Bebidas', price:2500, stock:1 },
+  { id:'prod9', name:'Cerveza 1 litro', category:'Bebidas', price:2000, stock:13 },
+  { id:'prod10', name:'Score', category:'Bebidas', price:2500, stock:6 },
+  { id:'prod11', name:'Tarro pelotas Korde Premium', category:'Pelotas', price:8000, stock:24 },
+  { id:'prod12', name:'Tarro pelotas Korde Invierno', category:'Pelotas', price:6000, stock:48 },
+  { id:'prod13', name:'Grip', category:'Accesorios', price:2500, stock:30 }
+];
+
+const state = {
+  rentals: [],
+  sales: [],
+  products: [],
+  stockMovements: [],
+  sessions: [],
+  config: {
+    defaultPrice: 15000,
+    startTime: '10:00',
+    endTime: '23:30',
+    blockMinutes: 90
+  }
+};
+
+const ui = {
+  currentBookingContext: null
+};
+
+function money(v){
+  return new Intl.NumberFormat('es-CL',{style:'currency',currency:'CLP',maximumFractionDigits:0}).format(Number(v||0));
+}
+function escapeHtml(str){
+  return String(str ?? '')
+    .replaceAll('&','&amp;')
+    .replaceAll('<','&lt;')
+    .replaceAll('>','&gt;')
+    .replaceAll('"','&quot;')
+    .replaceAll("'",'&#039;');
+}
+function todayStr(){
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+}
+function formatDate(dateStr){
+  if(!dateStr) return '';
+  const [y,m,d] = dateStr.split('-');
+  return `${d}-${m}-${y}`;
+}
+function nowDisplay(){
+  $('currentDate').textContent = new Date().toLocaleString('es-CL',{weekday:'long',year:'numeric',month:'long',day:'numeric',hour:'2-digit',minute:'2-digit'});
+}
+function uid(){ return crypto.randomUUID ? crypto.randomUUID() : `id-${Date.now()}-${Math.random().toString(16).slice(2)}`; }
+function minutesFromTime(t){ const [h,m]=String(t).split(':').map(Number); return h*60+m; }
+function timeFromMinutes(total){ const h=Math.floor(total/60); const m=total%60; return `${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}`; }
+function displayTime(t){
+  const [h,m] = String(t).split(':').map(Number);
+  const ampm = h >= 12 ? 'p.m.' : 'a.m.';
+  const hh = ((h + 11) % 12) + 1;
+  return `${hh}:${String(m).padStart(2,'0')} ${ampm}`;
+}
+function buildSlots(){
+  const start = minutesFromTime(state.config.startTime);
+  const end = minutesFromTime(state.config.endTime);
+  const step = state.config.blockMinutes;
+  const slots = [];
+  for(let t=start; t+step<=end; t+=30){
+    slots.push({start: timeFromMinutes(t), end: timeFromMinutes(t+step)});
+  }
+  return slots;
+}
+function saveState(){ localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+function loadState(){
+  const raw = localStorage.getItem(STORAGE_KEY);
+  if(raw){
+    try{
+      const parsed = JSON.parse(raw);
+      state.rentals = Array.isArray(parsed.rentals) ? parsed.rentals : [];
+      state.sales = Array.isArray(parsed.sales) ? parsed.sales : [];
+      state.products = Array.isArray(parsed.products) && parsed.products.length ? parsed.products : DEFAULT_PRODUCTS.map(p => ({...p}));
+      state.stockMovements = Array.isArray(parsed.stockMovements) ? parsed.stockMovements : [];
+      state.config = Object.assign({}, state.config, parsed.config || {});
+      return;
+    }catch(e){ console.error(e); }
+  }
+  state.products = DEFAULT_PRODUCTS.map(p => ({...p}));
+}
+function setDefaults(){
+  $('agendaDate').value = todayStr();
+  $('reportDate').value = todayStr();
+  $('sDate').value = todayStr();
+  $('defaultRentalPrice').value = state.config.defaultPrice;
+  $('agendaStart').value = state.config.startTime;
+  $('agendaEnd').value = state.config.endTime;
+  nowDisplay();
+  renderStockProductOptions();
+}
+function resetAgendaConfig(){
+  state.config.defaultPrice = 15000;
+  state.config.startTime = '10:00';
+  state.config.endTime = '23:30';
+  $('defaultRentalPrice').value = state.config.defaultPrice;
+  $('agendaStart').value = state.config.startTime;
+  $('agendaEnd').value = state.config.endTime;
+  saveState();
+  renderAgenda();
+}
+function applyAgendaConfigFromInputs(){
+  state.config.defaultPrice = Number($('defaultRentalPrice').value || 15000);
+  state.config.startTime = $('agendaStart').value || '10:00';
+  state.config.endTime = $('agendaEnd').value || '23:30';
+  saveState();
+}
+function findRentalBySlot(date, court, startTime){
+  return state.rentals.find(r => r.date === date && r.court === court && r.time === startTime);
+}
+function openBookingModal(date, court, startTime){
+  applyAgendaConfigFromInputs();
+  const existing = findRentalBySlot(date, court, startTime);
+  ui.currentBookingContext = {date, court, startTime, rentalId: existing?.id || null};
+  $('modalTitle').textContent = existing ? 'Editar reserva' : 'Nueva reserva';
+  const slot = buildSlots().find(s => s.start === startTime);
+  $('modalSubtitle').textContent = `${court} · ${formatDate(date)} · ${displayTime(startTime)} - ${displayTime(slot?.end || startTime)}`;
+  $('mCustomer').value = existing?.customer || '';
+  $('mPhone').value = existing?.phone || '';
+  $('mStatus').value = existing?.status || 'Pagado';
+  $('mMethod').value = existing?.method || 'Efectivo';
+  $('mAmount').value = existing?.amount ?? state.config.defaultPrice;
+  $('mPlayersCount').value = existing?.players?.length || existing?.playersCount || 4;
+  $('mNotes').value = existing?.notes || '';
+  renderPlayerInputs(existing?.players || []);
+  $('deleteBookingBtn').style.display = existing ? 'inline-flex' : 'none';
+  $('bookingModal').classList.add('active');
+}
+function closeBookingModal(){ $('bookingModal').classList.remove('active'); }
+function renderPlayerInputs(players=[]){
+  const count = Math.max(1, Number($('mPlayersCount').value || 4));
+  const html = [];
+  for(let i=0;i<count;i++){
+    html.push(`<div><label>Jugador ${i+1}</label><input type="text" class="player-name" value="${escapeHtml(players[i] || '')}" placeholder="Nombre del jugador"></div>`);
+  }
+  $('playerInputs').innerHTML = html.join('');
+}
+function saveBookingFromModal(){
+  const ctx = ui.currentBookingContext;
+  if(!ctx) return;
+  const customer = $('mCustomer').value.trim();
+  if(!customer){ alert('Ingresa el nombre del cliente.'); return; }
+  const slot = buildSlots().find(s => s.start === ctx.startTime);
+  const rawPlayers = [...document.querySelectorAll('.player-name')].map(i => i.value.trim());
+  const playersCount = Number($('mPlayersCount').value || rawPlayers.filter(Boolean).length || 4);
+  const players = Array.from({length: playersCount}, (_, i) => rawPlayers[i] && rawPlayers[i].trim() ? rawPlayers[i].trim() : `Jugador ${i+1}`);
+  const item = {
+    id: ctx.rentalId || uid(),
+    type:'rental',
+    date: ctx.date,
+    time: ctx.startTime,
+    endTime: slot?.end || ctx.startTime,
+    court: ctx.court,
+    duration: state.config.blockMinutes,
+    customer,
+    phone: $('mPhone').value.trim(),
+    players,
+    playersCount,
+    amount: Number($('mAmount').value || state.config.defaultPrice),
+    status: $('mStatus').value,
+    method: $('mMethod').value,
+    notes: $('mNotes').value.trim(),
+    createdAt: new Date().toISOString()
+  };
+  if(ctx.rentalId){
+    const idx = state.rentals.findIndex(r => r.id === ctx.rentalId);
+    if(idx >= 0) state.rentals[idx] = Object.assign({}, state.rentals[idx], item);
+  } else {
+    state.rentals.unshift(item);
+  }
+  saveState();
+  closeBookingModal();
+  refreshAll();
+}
+function deleteCurrentBooking(){
+  const ctx = ui.currentBookingContext;
+  if(!ctx?.rentalId) return;
+  if(!confirm('¿Eliminar esta reserva?')) return;
+  state.rentals = state.rentals.filter(r => r.id !== ctx.rentalId);
+  saveState();
+  closeBookingModal();
+  refreshAll();
+}
+function renderAgenda(){
+  applyAgendaConfigFromInputs();
+  const date = $('agendaDate').value || todayStr();
+  const slots = buildSlots();
+  $('blocksCount').textContent = slots.length;
+  let paid = 0, pending = 0, free = 0;
+
+  const body = slots.map(slot => {
+    const cells = COURTS.map(court => {
+      const rental = findRentalBySlot(date, court, slot.start);
+      if(!rental){
+        free++;
+        return `<td class="slot-cell"><div class="booking-card free"><div><div class="title">Disponible</div><div class="sub">Tarifa fija<br>${money(state.config.defaultPrice)}</div></div><div class="booking-actions"><button class="btn btn-primary btn-sm" onclick="openBookingModal('${date}','${court}','${slot.start}')">Reservar</button></div></div></td>`;
+      }
+      const paidClass = rental.status === 'Pagado' ? 'paid' : 'pending';
+      rental.status === 'Pagado' ? paid++ : pending++;
+      return `<td class="slot-cell"><div class="booking-card ${paidClass}"><div><div class="title">${escapeHtml(rental.customer)}</div><div class="sub">${escapeHtml(rental.phone || 'Sin teléfono')}<br>${rental.players?.length ? escapeHtml(rental.players.join(' · ')) : `${rental.playersCount || 4} jugadores`}</div></div><div class="booking-actions"><span class="tag ${rental.status === 'Pagado' ? 'status-paid' : 'status-pending'}">${rental.status}</span><button class="btn btn-secondary btn-sm" onclick="openBookingModal('${date}','${court}','${slot.start}')">Editar</button></div></div></td>`;
+    }).join('');
+    return `<tr><td class="slot-time"><div>${displayTime(slot.start)} - ${displayTime(slot.end)}</div><div>Tarifa fija<br>${money(state.config.defaultPrice)}</div></td>${cells}</tr>`;
+  }).join('');
+
+  $('quickPaid').textContent = paid;
+  $('quickPending').textContent = pending;
+  $('quickFree').textContent = free;
+
+  $('agendaTableWrap').innerHTML = `<table class="agenda-table"><thead><tr><th>Horario</th>${COURTS.map(c => `<th>${c}</th>`).join('')}</tr></thead><tbody>${body}</tbody></table>`;
+  renderBookingLinkOptions();
+}
+function rentalLabel(r){
+  return `${r.court} · ${r.time} · ${r.customer}`;
+}
+function renderBookingLinkOptions(){
+  renderControlBookingOptions();
+}
+function getSessionPlayers(session){
+  if(!session) return [];
+  if(Array.isArray(session.players) && session.players.length){
+    return session.players.map((p, i) => String(p || '').trim() || `Jugador ${i+1}`);
+  }
+  const count = Number(session.playersCount || 0);
+  if(count > 0){
+    return Array.from({length: count}, (_, i) => `Jugador ${i+1}`);
+  }
+  return [];
+}
+function syncPlayerOptions(){
+  const bookingId = $('sBookingLink').value;
+  const session = getSessionById(bookingId);
+  const players = getSessionPlayers(session);
+  const firstOption = bookingId ? 'Jugador no especificado' : 'Sin jugador';
+  $('sPlayerLink').innerHTML = [`<option value="">${firstOption}</option>`, ...players.map(p => `<option value="${escapeHtml(p)}">${escapeHtml(p)}</option>`)].join('');
+}
+function renderProductOptions(selectedId=''){
+  $('sProduct').innerHTML = `<option value="">Selecciona un producto</option>${state.products.slice().sort((a,b)=>a.name.localeCompare(b.name,'es')).map(p => `<option value="${p.id}" ${selectedId===p.id?'selected':''}>${escapeHtml(p.name)} · ${money(p.price)}</option>`).join('')}`;
+  renderStockProductOptions();
+  syncSelectedProduct();
+}
+function renderStockProductOptions(selectedId=''){
+  const target = $('stockProduct');
+  if(!target) return;
+  target.innerHTML = state.products.slice().sort((a,b)=>a.name.localeCompare(b.name,'es')).map(p => `<option value="${p.id}" ${selectedId===p.id?'selected':''}>${escapeHtml(p.name)} · stock ${Number(p.stock||0)}</option>`).join('');
+}
+function syncSelectedProduct(){
+  const product = state.products.find(p => p.id === $('sProduct').value);
+  $('sUnitPrice').value = product ? product.price : '';
+}
+function addSale(){
+  const product = state.products.find(p => p.id === $('sProduct').value);
+  const qty = Number($('sQty').value || 0);
+  const unitPrice = Number($('sUnitPrice').value || product?.price || 0);
+  if(!product || !qty || !unitPrice){ alert('Selecciona un producto y una cantidad válida.'); return; }
+  const bookingId = $('sBookingLink').value || '';
+  const booking = state.rentals.find(r => r.id === bookingId);
+  const selectedPlayer = $('sPlayerLink').value || '';
+  const fallbackPlayer = bookingId ? (selectedPlayer || 'Jugador no especificado') : '';
+  const item = {
+    id: uid(),
+    type:'sale',
+    date: $('sDate').value || todayStr(),
+    productId: product.id,
+    product: product.name,
+    category: product.category,
+    qty,
+    unitPrice,
+    total: qty * unitPrice,
+    bookingId,
+    courtLink: booking?.court || '',
+    playerLink: fallbackPlayer,
+    customer: booking?.customer || '',
+    method: $('sMethod').value,
+    notes: $('sNotes').value.trim(),
+    createdAt: new Date().toISOString()
+  };
+  const productRef = state.products.find(p => p.id === product.id);
+  if(productRef){
+    productRef.stock = Math.max(0, Number(productRef.stock || 0) - qty);
+    state.stockMovements.unshift({
+      id: uid(),
+      date: item.date,
+      productId: productRef.id,
+      product: productRef.name,
+      type: 'venta',
+      qty: -qty,
+      note: `${item.courtLink || 'Sin cancha'}${item.playerLink ? ' · ' + item.playerLink : ''}`,
+      createdAt: new Date().toISOString()
+    });
+  }
+  state.sales.unshift(item);
+  saveState();
+  resetSaleForm();
+  refreshAll();
+}
+function resetSaleForm(){
+  $('sDate').value = todayStr();
+  $('sProduct').value = '';
+  $('sQty').value = 1;
+  $('sUnitPrice').value = '';
+  $('sMethod').value = 'Efectivo';
+  $('sNotes').value = '';
+  renderBookingLinkOptions();
+}
+function saveProduct(){
+  const name = $('pName').value.trim();
+  const price = Number($('pPrice').value || 0);
+  const stock = Number($('pStock').value || 0);
+  if(!name || !price){ alert('Ingresa producto y precio.'); return; }
+  const newProduct = { id: uid(), name, category: $('pCategory').value, price, stock };
+  state.products.unshift(newProduct);
+  if(stock > 0){
+    state.stockMovements.unshift({
+      id: uid(),
+      date: todayStr(),
+      productId: newProduct.id,
+      product: newProduct.name,
+      type: 'producto_nuevo',
+      qty: stock,
+      note: 'Carga inicial',
+      createdAt: new Date().toISOString()
+    });
+  }
+  saveState();
+  resetProductForm();
+  refreshAll();
+}
+function resetProductForm(){
+  $('pName').value=''; $('pPrice').value=''; $('pStock').value=''; $('pCategory').value='Bebidas';
+}
+function deleteProduct(id){
+  if(!confirm('¿Eliminar este producto?')) return;
+  state.products = state.products.filter(p => p.id !== id);
+  saveState();
+  refreshAll();
+}
+function renderProductsTable(){
+  if(!state.products.length){ $('productsTable').innerHTML = '<div class="empty">No hay productos cargados.</div>'; return; }
+  $('productsTable').innerHTML = `<table><thead><tr><th>Producto</th><th>Categoría</th><th>Precio</th><th>Stock</th><th></th></tr></thead><tbody>${state.products.map(p => `<tr><td>${escapeHtml(p.name)}</td><td>${escapeHtml(p.category)}</td><td>${money(p.price)}</td><td><span class="${Number(p.stock||0) <= 3 ? 'stock-low' : 'stock-ok'}">${Number(p.stock||0)}</span></td><td><button class="btn btn-secondary btn-sm" onclick="deleteProduct('${p.id}')">Eliminar</button></td></tr>`).join('')}</tbody></table>`;
+}
+
+function addStockMovement(){
+  const productId = $('stockProduct').value;
+  const qty = Number($('stockQty').value || 0);
+  const moveType = $('stockMoveType').value;
+  const note = $('stockNote').value.trim();
+  const product = state.products.find(p => p.id === productId);
+  if(!product || qty <= 0){ alert('Selecciona un producto y una cantidad válida.'); return; }
+  const delta = moveType === 'entrada' ? qty : qty;
+  product.stock = Number(product.stock || 0) + delta;
+  state.stockMovements.unshift({
+    id: uid(),
+    date: todayStr(),
+    productId: product.id,
+    product: product.name,
+    type: moveType,
+    qty: delta,
+    note: note || (moveType === 'entrada' ? 'Ingreso manual' : 'Ajuste manual'),
+    createdAt: new Date().toISOString()
+  });
+  $('stockQty').value = 1;
+  $('stockNote').value = '';
+  saveState();
+  refreshAll();
+}
+function renderStockView(){
+  const totalUnits = state.products.reduce((sum,p)=>sum + Number(p.stock||0),0);
+  const lowStock = state.products.filter(p => Number(p.stock||0) <= 3).length;
+  const inventoryValue = state.products.reduce((sum,p)=>sum + Number(p.stock||0) * Number(p.price||0),0);
+  $('stockProductsCount').textContent = state.products.length;
+  $('stockUnitsTotal').textContent = totalUnits;
+  $('stockLowCount').textContent = lowStock;
+  $('stockInventoryValue').textContent = money(inventoryValue);
+
+  if(!state.products.length){
+    $('stockTable').innerHTML = '<div class="empty">No hay productos cargados.</div>';
+  } else {
+    const soldMap = {};
+    state.sales.forEach(s => {
+      soldMap[s.productId] = (soldMap[s.productId] || 0) + Number(s.qty || 0);
+    });
+    $('stockTable').innerHTML = `<table><thead><tr><th>Producto</th><th>Categoría</th><th>Precio</th><th>Stock actual</th><th>Vendidos</th><th>Estado</th></tr></thead><tbody>${state.products.slice().sort((a,b)=>a.name.localeCompare(b.name,'es')).map(p => {
+      const stock = Number(p.stock||0);
+      const sold = Number(soldMap[p.id] || 0);
+      const label = stock <= 3 ? 'Crítico' : 'OK';
+      return `<tr><td>${escapeHtml(p.name)}</td><td>${escapeHtml(p.category)}</td><td>${money(p.price)}</td><td><strong class="${stock <= 3 ? 'stock-low' : 'stock-ok'}">${stock}</strong></td><td>${sold}</td><td><span class="tag ${stock <= 3 ? 'status-pending' : 'status-paid'}">${label}</span></td></tr>`;
+    }).join('')}</tbody></table>`;
+  }
+
+  if(!state.stockMovements.length){
+    $('stockMovementsTable').innerHTML = '<div class="empty">Todavía no hay movimientos de stock.</div>';
+  } else {
+    $('stockMovementsTable').innerHTML = `<table><thead><tr><th>Fecha</th><th>Producto</th><th>Tipo</th><th>Cantidad</th><th>Nota</th></tr></thead><tbody>${state.stockMovements.slice(0,20).map(m => `<tr><td>${formatDate(m.date)}</td><td>${escapeHtml(m.product)}</td><td>${escapeHtml(m.type)}</td><td>${m.qty > 0 ? '+' + m.qty : m.qty}</td><td>${escapeHtml(m.note || '-')}</td></tr>`).join('')}</tbody></table>`;
+  }
+}
+function deleteRecord(type,id){
+  if(!confirm('¿Eliminar este registro?')) return;
+  if(type === 'rental') state.rentals = state.rentals.filter(x => x.id !== id);
+  if(type === 'sale'){
+    const sale = state.sales.find(x => x.id === id);
+    if(sale){
+      const product = state.products.find(p => p.id === sale.productId);
+      if(product){
+        product.stock = Number(product.stock || 0) + Number(sale.qty || 0);
+        state.stockMovements.unshift({
+          id: uid(),
+          date: todayStr(),
+          productId: product.id,
+          product: product.name,
+          type: 'reverso_venta',
+          qty: Number(sale.qty || 0),
+          note: 'Eliminación de venta',
+          createdAt: new Date().toISOString()
+        });
+      }
+    }
+    state.sales = state.sales.filter(x => x.id !== id);
+  }
+  saveState();
+  refreshAll();
+}
+function renderDashboard(){
+  const today = todayStr();
+  const rentals = state.rentals.filter(x => x.date === today);
+  const sales = state.sales.filter(x => x.date === today);
+  const rentalsTotal = rentals.reduce((a,b)=>a+Number(b.amount||0),0);
+  const salesTotal = sales.reduce((a,b)=>a+Number(b.total||0),0);
+  $('metricDay').textContent = money(rentalsTotal + salesTotal);
+  $('metricRentals').textContent = money(rentalsTotal);
+  $('metricSales').textContent = money(salesTotal);
+  $('metricPending').textContent = rentals.filter(r => r.status === 'Pendiente').length;
+  $('countBookings').textContent = rentals.length;
+  $('countProducts').textContent = sales.reduce((a,b)=>a + Number(b.qty||0),0);
+  $('countPlayersConsumed').textContent = new Set(sales.map(s => s.playerLink).filter(Boolean)).size;
+
+  const merged = [
+    ...state.rentals.map(x => ({...x,label:'Arriendo', amountView:x.amount, main:x.customer, detail:`${x.court} · ${x.time}`})),
+    ...state.sales.map(x => ({...x,label:'Venta', amountView:x.total, main:x.product, detail:`${x.courtLink || '-'} · ${x.playerLink || 'Sin jugador'}`}))
+  ].sort((a,b)=>new Date(b.createdAt)-new Date(a.createdAt)).slice(0,10);
+
+  $('latestRecords').innerHTML = !merged.length ? '<div class="empty">Aún no hay movimientos registrados.</div>' : `<table><thead><tr><th>Tipo</th><th>Detalle</th><th>Fecha</th><th>Monto</th></tr></thead><tbody>${merged.map(item => `<tr><td><span class="tag ${item.label === 'Arriendo' ? 'tag-rental' : 'tag-sale'}">${item.label}</span></td><td>${escapeHtml(item.main)}<div class="muted" style="margin-top:4px">${escapeHtml(item.detail)}</div></td><td>${formatDate(item.date)}</td><td>${money(item.amountView)}</td></tr>`).join('')}</tbody></table>`;
+}
+function renderTodayTables(){
+  const today = todayStr();
+  const sales = state.sales.filter(x => x.date === today);
+  $('salesTodayCount').textContent = `${sales.length} registros`;
+  $('todaySales').innerHTML = !sales.length ? '<div class="empty">Sin ventas registradas hoy.</div>' : `<table><thead><tr><th>Producto</th><th>Cant.</th><th>Reserva</th><th>Jugador</th><th>Total</th><th></th></tr></thead><tbody>${sales.map(s => `<tr><td>${escapeHtml(s.product)}</td><td>${s.qty}</td><td>${escapeHtml(s.courtLink || '-')}</td><td>${escapeHtml(s.playerLink || '-')}</td><td>${money(s.total)}</td><td><button class="btn btn-secondary btn-sm" onclick="deleteRecord('sale','${s.id}')">Eliminar</button></td></tr>`).join('')}</tbody></table>`;
+  renderProductsTable();
+}
+
+function parsePlayersInput(value){
+  return String(value||'').split(/\n|,/).map(v => v.trim()).filter(Boolean);
+}
+function getControlSessionsByDate(date){
+  const rentalSessions = state.rentals.filter(r => r.date === date).map(r => ({
+    id: r.id,
+    source: 'rental',
+    type: 'court',
+    label: `${r.court} · ${r.time} · ${r.customer}`,
+    court: r.court,
+    date: r.date,
+    time: r.time,
+    endTime: r.endTime,
+    amount: Number(r.amount||0),
+    status: r.status,
+    players: Array.isArray(r.players) && r.players.length ? r.players : Array.from({length: Number(r.playersCount||4)}, (_,i)=>`Jugador ${i+1}`),
+    notes: r.notes || ''
+  }));
+  const extraSessions = state.sessions.filter(s => s.date === date).map(s => ({...s, source:'session', label: sessionLabel(s)}));
+  return [...rentalSessions, ...extraSessions].sort((a,b) => `${a.time||''}`.localeCompare(`${b.time||''}`));
+}
+function getSessionById(sessionId){
+  return state.sessions.find(s => s.id === sessionId) || state.rentals.find(r => r.id === sessionId) || null;
+}
+function sessionLabel(s){
+  const typeLabel = s.type === 'tournament' ? 'Torneo' : s.type === 'match' ? 'Partido' : 'Cancha';
+  return `${typeLabel} · ${s.court || 'Sin cancha'} · ${s.time || ''} · ${s.players?.length || s.playersCount || 0} jug.`;
+}
+function renderControlBookingOptions(){
+  const date = $('cDate')?.value || $('sDate')?.value || todayStr();
+  const sessions = getControlSessionsByDate(date);
+  const options = ['<option value="">Selecciona reserva o torneo</option>', ...sessions.map(s => `<option value="${s.id}">${escapeHtml(s.label || sessionLabel(s))}</option>` )];
+  $('controlBookingLink').innerHTML = options.join('');
+  $('sBookingLink').innerHTML = ['<option value="">Sin asociar</option>', ...sessions.map(s => `<option value="${s.id}">${escapeHtml(s.label || sessionLabel(s))}</option>` )].join('');
+  syncControlPlayerOptions();
+  syncPlayerOptions();
+}
+function syncControlPlayerOptions(){
+  const id = $('controlBookingLink').value;
+  const session = getSessionById(id);
+  const players = session ? (session.players || []) : [];
+  $('controlPlayerLink').innerHTML = ['<option value="">Sin jugador</option>', ...players.map(p => `<option value="${escapeHtml(p)}">${escapeHtml(p)}</option>`)].join('');
+}
+function addControlSession(){
+  const players = parsePlayersInput($('cPlayers').value);
+  if(!players.length){ alert('Ingresa al menos un jugador.'); return; }
+  const item = {
+    id: uid(),
+    type: $('cType').value,
+    court: $('cCourt').value,
+    date: $('cDate').value || todayStr(),
+    time: $('cStart').value || '20:00',
+    endTime: $('cEnd').value || '21:30',
+    amount: Number($('cAmount').value || 0),
+    players,
+    notes: $('cNotes').value.trim(),
+    createdAt: new Date().toISOString()
+  };
+  state.sessions.unshift(item);
+  saveState();
+  resetControlForm();
+  refreshAll();
+}
+function resetControlForm(){
+  $('cType').value = 'tournament';
+  $('cCourt').value = '';
+  $('cDate').value = todayStr();
+  $('cStart').value = '20:00';
+  $('cEnd').value = '21:30';
+  $('cAmount').value = state.config.defaultPrice || 15000;
+  $('cPlayers').value = '';
+  $('cNotes').value = '';
+  renderControlBookingOptions();
+}
+function addControlConsumption(){
+  const bookingId = $('controlBookingLink').value;
+  const productId = $('controlProduct').value;
+  const qty = Number($('controlQty').value || 0);
+  const session = getSessionById(bookingId);
+  const product = state.products.find(p => p.id === productId);
+  if(!session || !product || qty < 1){ alert('Selecciona reserva, producto y cantidad.'); return; }
+  if(Number(product.stock||0) < qty){ alert('No hay stock suficiente para este producto.'); return; }
+  const selectedPlayer = $('controlPlayerLink').value || '';
+  const sale = {
+    id: uid(),
+    type: 'sale',
+    date: session.date,
+    time: session.time || '',
+    productId: product.id,
+    product: product.name,
+    category: product.category,
+    qty,
+    unitPrice: Number(product.price||0),
+    total: Number(product.price||0) * qty,
+    bookingId: session.id,
+    courtLink: session.label || sessionLabel(session),
+    playerLink: selectedPlayer || 'Jugador no especificado',
+    method: 'Cuenta jugador',
+    notes: `Consumo desde control diario${session.type ? ' · ' + session.type : ''}`,
+    createdAt: new Date().toISOString()
+  };
+  state.sales.unshift(sale);
+  adjustStock(product.id, -qty, `Venta ${product.name}`, sale.id);
+  saveState();
+  $('controlQty').value = 1;
+  refreshAll();
+}
+function deleteSession(id){
+  if(!confirm('¿Eliminar este torneo o partido?')) return;
+  state.sessions = state.sessions.filter(s => s.id !== id);
+  refreshAll();
+}
+function productsTotalForSession(sessionId){
+  return state.sales.filter(s => s.bookingId === sessionId).reduce((acc,s) => acc + Number(s.total||0), 0);
+}
+function renderControlView(){
+  renderControlBookingOptions();
+  $('controlProduct').innerHTML = ['<option value="">Selecciona producto</option>', ...state.products.slice().sort((a,b)=>a.name.localeCompare(b.name,'es')).map(p => `<option value="${p.id}">${escapeHtml(p.name)} · ${money(p.price)}</option>`)].join('');
+  const date = $('reportDate')?.value || todayStr();
+  const sessions = getControlSessionsByDate(date);
+  const tournamentBase = state.sessions.filter(s => s.date === date).reduce((acc,s) => acc + Number(s.amount||0), 0);
+  const courtsBase = state.rentals.filter(r => r.date === date).reduce((acc,r) => acc + Number(r.amount||0), 0);
+  const products = state.sales.filter(s => s.date === date && s.bookingId).reduce((acc,s)=> acc + Number(s.total||0), 0);
+  $('controlCourtsMetric').textContent = money(courtsBase);
+  $('controlTournamentsMetric').textContent = money(tournamentBase);
+  $('controlProductsMetric').textContent = money(products);
+  $('controlGrandMetric').textContent = money(courtsBase + tournamentBase + products);
+  $('controlSessionsCount').textContent = `${sessions.length} activas`;
+  if(!sessions.length){
+    $('controlSessionsTable').innerHTML = '<div class="empty">No hay reservas o torneos para esta fecha.</div>';
+    $('controlPlayersSummary').innerHTML = '<div class="empty">Aún no hay jugadores para calcular cobros.</div>';
+    $('controlConsumptionsTable').innerHTML = '<div class="empty">Aún no hay consumos cargados para esta fecha.</div>';
+    return;
+  }
+  $('controlSessionsTable').innerHTML = `<table><thead><tr><th>Hora</th><th>Tipo</th><th>Detalle</th><th>Base</th><th>Productos</th><th>Total</th><th></th></tr></thead><tbody>${sessions.map(s => {
+    const base = Number(s.amount||0);
+    const productsTotal = productsTotalForSession(s.id);
+    const total = base + productsTotal;
+    const isExtra = s.source === 'session';
+    return `<tr><td>${escapeHtml(s.time || '-')}</td><td>${s.type === 'tournament' ? 'Torneo' : s.type === 'match' ? 'Partido' : 'Cancha'}</td><td>${escapeHtml((s.court ? s.court + ' · ' : '') + (s.players||[]).join(' · '))}</td><td>${money(base)}</td><td>${money(productsTotal)}</td><td>${money(total)}</td><td>${isExtra ? `<button class="btn btn-secondary btn-sm" onclick="deleteSession('${s.id}')">Eliminar</button>` : ''}</td></tr>`;
+  }).join('')}</tbody></table>`;
+
+  const summary = [];
+  sessions.forEach(s => {
+    const players = s.players || [];
+    const baseShare = players.length ? Number(s.amount||0) / players.length : 0;
+    players.forEach(player => {
+      const ownProducts = state.sales.filter(x => x.bookingId === s.id && x.playerLink === player).reduce((acc,x)=> acc + Number(x.total||0),0);
+      summary.push({session: s, player, baseShare, ownProducts, total: baseShare + ownProducts});
+    });
+  });
+  if(!summary.length){
+    $('controlPlayersSummary').innerHTML = '<div class="empty">Esta fecha no tiene jugadores asignados.</div>';
+  } else {
+    $('controlPlayersSummary').innerHTML = `<table><thead><tr><th>Jugador</th><th>Reserva</th><th>Base</th><th>Consumo</th><th>Total cobrar</th></tr></thead><tbody>${summary.map(row => `<tr><td>${escapeHtml(row.player)}</td><td>${escapeHtml(row.session.court || (row.session.type === 'tournament' ? 'Torneo' : 'Partido'))}</td><td>${money(row.baseShare)}</td><td>${money(row.ownProducts)}</td><td><strong>${money(row.total)}</strong></td></tr>`).join('')}</tbody></table>`;
+  }
+
+  const controlSales = state.sales.filter(s => s.date === date && s.bookingId);
+  if(!controlSales.length){
+    $('controlConsumptionsTable').innerHTML = '<div class="empty">Aún no hay consumos cargados para esta fecha.</div>';
+  } else {
+    $('controlConsumptionsTable').innerHTML = `<table><thead><tr><th>Hora</th><th>Producto</th><th>Cant.</th><th>Reserva</th><th>Jugador</th><th>Total</th><th></th></tr></thead><tbody>${controlSales.map(s => `<tr><td>${escapeHtml(s.time || '-')}</td><td>${escapeHtml(s.product)}</td><td>${s.qty}</td><td>${escapeHtml(s.courtLink || '-')}</td><td>${escapeHtml(s.playerLink || '-')}</td><td>${money(s.total)}</td><td><button class="btn btn-secondary btn-sm" onclick="deleteRecord('sale','${s.id}')">Eliminar</button></td></tr>`).join('')}</tbody></table>`;
+  }
+}
+
+function recordsByDate(date){
+  return {
+    rentals: state.rentals.filter(x => x.date === date),
+    sessions: state.sessions.filter(x => x.date === date),
+    sales: state.sales.filter(x => x.date === date)
+  };
+}
+function renderDailyReport(){
+  const date = $('reportDate').value || todayStr();
+  const {rentals,sessions,sales} = recordsByDate(date);
+  const rentalsTotal = rentals.reduce((a,b)=>a+Number(b.amount||0),0);
+  const controlTotal = sessions.reduce((a,b)=>a+Number(b.amount||0),0);
+  const salesTotal = sales.reduce((a,b)=>a+Number(b.total||0),0);
+  $('dailyRentalsTotal').textContent = money(rentalsTotal);
+  $('dailyControlTotal').textContent = money(controlTotal);
+  $('dailySalesTotal').textContent = money(salesTotal);
+  $('dailyGrandTotal').textContent = money(rentalsTotal + controlTotal + salesTotal);
+  $('dailyRentalsTable').innerHTML = !rentals.length ? '<div class="empty">No hay arriendos en esta fecha.</div>' : `<table><thead><tr><th>Hora</th><th>Cancha</th><th>Cliente</th><th>Jugadores</th><th>Estado</th><th>Monto</th></tr></thead><tbody>${rentals.map(r => `<tr><td>${escapeHtml(r.time||'-')}</td><td>${escapeHtml(r.court||'-')}</td><td>${escapeHtml(r.customer||'-')}</td><td>${escapeHtml((r.players||[]).join(' · ') || `${r.playersCount || 4} jugadores`)}</td><td>${escapeHtml(r.status||'-')}</td><td>${money(r.amount)}</td></tr>`).join('')}</tbody></table>`;
+  $('dailyControlTable').innerHTML = !sessions.length ? '<div class="empty">No hay torneos o partidos en esta fecha.</div>' : `<table><thead><tr><th>Hora</th><th>Tipo</th><th>Cancha</th><th>Jugadores</th><th>Base</th></tr></thead><tbody>${sessions.map(s => `<tr><td>${escapeHtml(s.time||'-')}</td><td>${s.type === 'tournament' ? 'Torneo' : s.type === 'match' ? 'Partido' : 'Cancha'}</td><td>${escapeHtml(s.court || '-')}</td><td>${escapeHtml((s.players||[]).join(' · '))}</td><td>${money(s.amount)}</td></tr>`).join('')}</tbody></table>`;
+  $('dailySalesTable').innerHTML = !sales.length ? '<div class="empty">No hay ventas en esta fecha.</div>' : `<table><thead><tr><th>Producto</th><th>Cant.</th><th>Reserva</th><th>Jugador</th><th>Total</th></tr></thead><tbody>${sales.map(s => `<tr><td>${escapeHtml(s.product)}</td><td>${s.qty}</td><td>${escapeHtml(s.courtLink || '-')}</td><td>${escapeHtml(s.playerLink || '-')}</td><td>${money(s.total)}</td></tr>`).join('')}</tbody></table>`;
+}
+function renderRecords(){
+  const type = $('filterType').value;
+  const date = $('filterDate').value;
+  const search = $('filterSearch').value.trim().toLowerCase();
+  let rows = [
+    ...state.rentals.map(r => ({...r, recType:'rental', principal:r.customer, detail:`${r.court} · ${r.time}`, total:r.amount})),
+    ...state.sales.map(s => ({...s, recType:'sale', principal:s.product, detail:`${s.courtLink || '-'} · ${s.playerLink || 'Sin jugador'}`, total:s.total}))
+  ].sort((a,b)=>new Date(b.createdAt)-new Date(a.createdAt));
+  if(type !== 'all') rows = rows.filter(r => r.recType === type);
+  if(date) rows = rows.filter(r => r.date === date);
+  if(search) rows = rows.filter(r => JSON.stringify(r).toLowerCase().includes(search));
+  $('allRecords').innerHTML = !rows.length ? '<div class="empty">No hay resultados para el filtro seleccionado.</div>' : `<table><thead><tr><th>Tipo</th><th>Fecha</th><th>Principal</th><th>Detalle</th><th>Monto</th><th></th></tr></thead><tbody>${rows.map(r => `<tr><td><span class="tag ${r.recType==='rental'?'tag-rental':'tag-sale'}">${r.recType==='rental'?'Arriendo':'Venta'}</span></td><td>${formatDate(r.date)}</td><td>${escapeHtml(r.principal || '-')}</td><td>${escapeHtml(r.detail || '-')}</td><td>${money(r.total)}</td><td><button class="btn btn-secondary btn-sm" onclick="deleteRecord('${r.recType}','${r.id}')">Eliminar</button></td></tr>`).join('')}</tbody></table>`;
+}
+function getDailyExportConfig(kind){
+  const date = $('reportDate').value || todayStr();
+  const { rentals, sessions, sales } = recordsByDate(date);
+
+  const baseConfigs = {
+    rentals: {
+      rows: rentals,
+      filename: `arriendos_${date}`,
+      title: 'Resumen Diario de Arriendos',
+      headers: ['Fecha','Hora inicio','Hora término','Cancha','Cliente','Teléfono','Jugadores','Estado','Método','Monto','Observaciones'],
+      data: rentals.map(r => [r.date,r.time,r.endTime,r.court,r.customer,r.phone,(r.players||[]).join(' | '),r.status,r.method,r.amount,r.notes]),
+      total: rentals.reduce((sum, item) => sum + Number(item.amount || 0), 0),
+      tableHTML: `<table><thead><tr><th>Hora</th><th>Cancha</th><th>Cliente</th><th>Jugadores</th><th>Estado</th><th>Monto</th></tr></thead><tbody>${rentals.map(r => `<tr><td>${escapeHtml(r.time || '-')} - ${escapeHtml(r.endTime || '')}</td><td>${escapeHtml(r.court || '-')}</td><td>${escapeHtml(r.customer || '-')}</td><td>${escapeHtml((r.players||[]).join(', ') || String(r.playersCount || 4))}</td><td>${escapeHtml(r.status || '-')}</td><td>${money(r.amount)}</td></tr>`).join('')}</tbody></table>`
+    },
+    sales: {
+      rows: sales,
+      filename: `ventas_${date}`,
+      title: 'Resumen Diario de Ventas',
+      headers: ['Fecha','Producto','Categoría','Cantidad','Precio unitario','Total','Cancha','Jugador','Método','Notas'],
+      data: sales.map(s => [s.date,s.product,s.category,s.qty,s.unitPrice,s.total,s.courtLink,s.playerLink,s.method,s.notes]),
+      total: sales.reduce((sum, item) => sum + Number(item.total || 0), 0),
+      tableHTML: `<table><thead><tr><th>Producto</th><th>Cantidad</th><th>Jugador</th><th>Cancha</th><th>Método</th><th>Total</th></tr></thead><tbody>${sales.map(s => `<tr><td>${escapeHtml(s.product || '-')}</td><td>${s.qty || 0}</td><td>${escapeHtml(s.playerLink || '-')}</td><td>${escapeHtml(s.courtLink || '-')}</td><td>${escapeHtml(s.method || '-')}</td><td>${money(s.total)}</td></tr>`).join('')}</tbody></table>`
+    },
+    sessions: {
+      rows: sessions,
+      filename: `torneos_${date}`,
+      title: 'Resumen Diario de Torneos y Partidos',
+      headers: ['Fecha','Hora inicio','Hora término','Tipo','Cancha','Jugadores','Valor base','Observaciones'],
+      data: sessions.map(s => [s.date,s.time,s.endTime,s.type === 'tournament' ? 'Torneo' : s.type === 'match' ? 'Partido' : 'Cancha',s.court,(s.players||[]).join(' | '),s.amount,s.notes]),
+      total: sessions.reduce((sum, item) => sum + Number(item.amount || 0), 0),
+      tableHTML: `<table><thead><tr><th>Hora</th><th>Tipo</th><th>Cancha</th><th>Jugadores</th><th>Base</th><th>Observaciones</th></tr></thead><tbody>${sessions.map(s => `<tr><td>${escapeHtml(s.time || '-')} - ${escapeHtml(s.endTime || '')}</td><td>${s.type === 'tournament' ? 'Torneo' : s.type === 'match' ? 'Partido' : 'Cancha'}</td><td>${escapeHtml(s.court || '-')}</td><td>${escapeHtml((s.players||[]).join(', '))}</td><td>${money(s.amount)}</td><td>${escapeHtml(s.notes || '-')}</td></tr>`).join('')}</tbody></table>`
+    }
+  };
+
+  if(kind === 'all'){
+    const allRows = [
+      ...rentals.map(r => ({
+        categoria: 'Arriendo',
+        fecha: r.date,
+        inicio: r.time,
+        termino: r.endTime,
+        principal: r.customer,
+        secundario: r.court,
+        jugadores: (r.players || []).join(' | '),
+        metodo: r.method,
+        monto: Number(r.amount || 0),
+        notas: r.notes || ''
+      })),
+      ...sessions.map(s => ({
+        categoria: s.type === 'tournament' ? 'Torneo' : s.type === 'match' ? 'Partido' : 'Cancha',
+        fecha: s.date,
+        inicio: s.time,
+        termino: s.endTime,
+        principal: s.court || '-',
+        secundario: (s.players || []).join(' | '),
+        jugadores: (s.players || []).join(' | '),
+        metodo: '-',
+        monto: Number(s.amount || 0),
+        notas: s.notes || ''
+      })),
+      ...sales.map(s => ({
+        categoria: 'Venta',
+        fecha: s.date,
+        inicio: s.time || '-',
+        termino: '-',
+        principal: s.product,
+        secundario: s.playerLink || '-',
+        jugadores: s.courtLink || '-',
+        metodo: s.method || '-',
+        monto: Number(s.total || 0),
+        notas: s.notes || ''
+      }))
+    ];
+
+    return {
+      rows: allRows,
+      filename: `todo_generado_${date}`,
+      title: 'Resumen Diario General',
+      headers: ['Categoría','Fecha','Hora inicio','Hora término','Principal','Detalle','Jugadores / vínculo','Método','Monto','Notas'],
+      data: allRows.map(r => [r.categoria,r.fecha,r.inicio,r.termino,r.principal,r.secundario,r.jugadores,r.metodo,r.monto,r.notas]),
+      total: allRows.reduce((sum, item) => sum + Number(item.monto || 0), 0),
+      tableHTML: `<table><thead><tr><th>Categoría</th><th>Hora</th><th>Principal</th><th>Detalle</th><th>Método</th><th>Monto</th></tr></thead><tbody>${allRows.map(r => `<tr><td>${escapeHtml(r.categoria)}</td><td>${escapeHtml(r.inicio || '-')} ${r.termino && r.termino !== '-' ? `- ${escapeHtml(r.termino)}` : ''}</td><td>${escapeHtml(r.principal || '-')}</td><td>${escapeHtml(r.secundario || '-')}</td><td>${escapeHtml(r.metodo || '-')}</td><td>${money(r.monto)}</td></tr>`).join('')}</tbody></table>`
+    };
+  }
+
+  return baseConfigs[kind];
+}
+function exportDailyCSV(kind){
+  const config = getDailyExportConfig(kind);
+  if(!config || !config.rows.length){ alert('No hay registros para exportar en esta fecha.'); return; }
+  const csv = [config.headers,...config.data].map(row => row.map(cell => `"${String(cell ?? '').replaceAll('"','""')}"`).join(';')).join('
+');
+  const blob = new Blob(["﻿" + csv], {type:'text/csv;charset=utf-8;'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `${config.filename}.csv`;
+  a.click();
+  URL.revokeObjectURL(url);
+}
+function buildReportHTML(kind){
+  const date = $('reportDate').value || todayStr();
+  const config = getDailyExportConfig(kind);
+  const rows = config?.rows || [];
+  const total = Number(config?.total || 0);
+  const title = config?.title || 'Resumen Diario';
+  const table = config?.tableHTML || '';
+  return `<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><title>${title}</title><style>body{font-family:Arial,sans-serif;margin:0;background:#fff;color:#111827;padding:30px}h1{margin:0 0 8px}.meta{color:#475569;margin-bottom:18px}table{width:100%;border-collapse:collapse;margin-top:14px}th,td{border:1px solid #cbd5e1;padding:8px;font-size:12px;text-align:left}th{background:#f8fafc}.totals{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:18px}.box{border:1px solid #cbd5e1;border-radius:10px;padding:12px}.box strong{display:block;font-size:24px;margin-top:6px}</style></head><body><h1>${title}</h1><div class="meta">Élite Club · Fecha del cierre: ${formatDate(date)}</div><div class="totals"><div class="box"><div>Total registros</div><strong>${rows.length}</strong></div><div class="box"><div>Total</div><strong>${money(total)}</strong></div><div class="box"><div>Generado</div><strong style="font-size:16px">${new Date().toLocaleString('es-CL')}</strong></div></div><div>${rows.length ? table : '<p>No existen registros para esta fecha.</p>'}</div></body></html>`;
+}
+function printDailyPDF(kind){
+  const config = getDailyExportConfig(kind);
+  if(!config || !config.rows.length){ alert('No hay registros para exportar en esta fecha.'); return; }
+  const win = window.open('', '_blank');
+  win.document.write(buildReportHTML(kind));
+  win.document.close();
+  win.focus();
+  setTimeout(() => win.print(), 300);
+}
+function clearAllData(){
+  if(!confirm('Esto borrará arriendos, ventas y productos guardados en este navegador.')) return;
+  localStorage.removeItem(STORAGE_KEY);
+  state.rentals = [];
+  state.sales = [];
+  state.products = DEFAULT_PRODUCTS.map(p => ({...p}));
+  state.stockMovements = [];
+  state.sessions = [];
+  state.config = { defaultPrice:15000, startTime:'10:00', endTime:'23:30', blockMinutes:90 };
+  setDefaults();
+  saveState();
+  refreshAll();
+}
+function initNav(){
+  document.querySelectorAll('.nav-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      const target = btn.dataset.view;
+      document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+      $(target).classList.add('active');
+    });
+  });
+}
+function bindEvents(){
+  $('sProduct').addEventListener('change', syncSelectedProduct);
+  $('sDate').addEventListener('change', renderBookingLinkOptions);
+  $('sBookingLink').addEventListener('change', syncPlayerOptions);
+  $('controlBookingLink').addEventListener('change', syncControlPlayerOptions);
+  $('agendaDate').addEventListener('change', renderAgenda);
+  $('bookingModal').addEventListener('click', (e) => { if(e.target.id === 'bookingModal') closeBookingModal(); });
+}
+function refreshAll(){
+  saveState();
+  renderDashboard();
+  renderProductOptions($('sProduct')?.value || '');
+  renderAgenda();
+  renderTodayTables();
+  renderStockView();
+  renderControlView();
+  renderDailyReport();
+  renderRecords();
+}
+
+loadState();
+setDefaults();
+initNav();
+bindEvents();
+refreshAll();
+</script>
+</body>
+</html>
